@@ -1,0 +1,28 @@
+# Genos2 Ambient & Revo! Drum Keymap Rescue Tables (raw MIDI 0..127)
+drum_bank_msbs: [127, 126]
+
+# Known Genos2 Ambient kits with low-note kicks (MSB:LSB:PC)
+known_low_kick_kits:
+  - "127:0:25"  # Ambient! Dirty Kit
+  - "127:0:26"  # Ambient! Production Kit
+
+# Non-GM loop/phrase triggers in MIDI 13..22 to drop with diagnostic
+loop_trigger_range: [13, 22]
+
+# Low-note kick rescue range when kit is known low-kick or heuristic fires
+low_kick_range: [23, 35]
+low_kick_primary_target: 36    # GM/Korg Kick 1 (C2)
+low_kick_secondary_target: 35  # GM/Korg Kick 2 (B1)
+
+# Revo! brush / snare articulation variations (25..34) -> GM/Korg snare/rimshot
+revo_snare_brush_map:
+  25: 38  # Snare Roll -> Acoustic Snare
+  26: 38  # Finger Snap / Snare Soft -> Acoustic Snare
+  27: 37  # High Q / Rim -> Side Stick
+  28: 40  # Slap / Snare Rim -> Electric Snare
+  29: 38  # Scratch Push / Brush Tap -> Acoustic Snare
+  30: 40  # Scratch Pull / Brush Slap -> Electric Snare
+  31: 37  # Sticks -> Side Stick
+  32: 37  # Square Click -> Side Stick
+  33: 38  # Metronome Click / Brush Swirl -> Acoustic Snare
+  34: 40  # Snare Ghost -> Electric Snare

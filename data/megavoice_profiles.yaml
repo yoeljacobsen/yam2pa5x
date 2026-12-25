@@ -1,0 +1,24 @@
+# MegaVoice De-Constructor velocity & noise-zone bands (raw MIDI 0..127)
+noise_zone_min_midi: 96
+rx_remap_velocity_range: [30, 55]
+
+guitar:
+  pc_list: [24, 25, 26, 27, 28, 29, 30, 31]
+  open_band: { in_min: 1, in_max: 60, out_min: 48, out_max: 112 }
+  dead_band: { in_min: 61, in_max: 75, out_min: 38, out_max: 50, max_gate_384: 48 }
+  mute_band: { in_min: 76, in_max: 90, out_min: 42, out_max: 55, max_gate_384: 48 }
+  hammer_band: { in_min: 91, in_max: 105, out_min: 55, out_max: 75 }
+  slide_band: { in_min: 106, in_max: 120, default_action: "drop" }
+  harmonics_band: { in_min: 121, in_max: 127, default_action: "drop", shift_semitones: 12, out_vel: 64 }
+
+bass:
+  pc_list: [32, 33, 34, 35, 36, 37, 38, 39]
+  open_band: { in_min: 1, in_max: 80, out_min: 72, out_max: 118 }
+  dead_band: { in_min: 81, in_max: 120, out_min: 45, out_max: 60, max_gate_384: 40 }
+  slap_band: { in_min: 121, in_max: 127, out_min: 120, out_max: 127 }
+
+strings_brass_choir:
+  pc_list: [48, 49, 50, 52, 55, 57, 65, 83, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+  sustain_band: { in_min: 1, in_max: 80, out_min: 55, out_max: 112 }
+  fx_spike_threshold: 100
+  fx_spike_action: "drop"

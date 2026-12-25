@@ -1,0 +1,35 @@
+name: musikant
+description: "Korg Pa5X Musikant profile (MSB 121 LSB 074/075 melodic, MSB 120 LSB 069 Musikant drums)."
+default_melodic_msb: 121
+default_melodic_lsb: 74
+default_drum_msb: 120
+default_drum_lsb: 69
+
+exact_overrides:
+  "0:112:0": { msb: 121, lsb: 74, pc: 0, name: "Pa5X Musikant Grand Piano" }
+  "8:0:24": { msb: 121, lsb: 74, pc: 24, name: "Pa5X Musikant Nylon Guitar" }
+  "8:0:25": { msb: 121, lsb: 74, pc: 25, name: "Pa5X Musikant Steel Guitar" }
+  "8:0:32": { msb: 121, lsb: 75, pc: 32, name: "Pa5X Musikant Acoustic Bass" }
+  "8:0:33": { msb: 121, lsb: 75, pc: 33, name: "Pa5X Musikant Finger Bass" }
+  "8:0:49": { msb: 121, lsb: 74, pc: 48, name: "Pa5X Musikant Strings" }
+  "8:0:57": { msb: 121, lsb: 74, pc: 61, name: "Pa5X Musikant Brass" }
+  "10:0:16": { msb: 121, lsb: 74, pc: 16, name: "Pa5X Musikant Drawbar Organ" }
+  "11:0:4": { msb: 121, lsb: 75, pc: 4, name: "Pa5X Musikant FM E.Piano" }
+  "127:0:0": { msb: 120, lsb: 69, pc: 0, name: "Pa5X Musikant Standard Kit", is_drum: true }
+  "127:0:16": { msb: 120, lsb: 69, pc: 16, name: "Pa5X Musikant Power Kit", is_drum: true }
+  "127:0:24": { msb: 120, lsb: 69, pc: 24, name: "Pa5X Musikant Electro Kit", is_drum: true }
+  "127:0:25": { msb: 120, lsb: 69, pc: 16, name: "Pa5X Musikant Power Kit", is_drum: true }
+  "127:0:40": { msb: 120, lsb: 69, pc: 40, name: "Pa5X Musikant Brush Kit", is_drum: true }
+
+catalog:
+  - { msb: 121, lsb: 74, pc: 0, name: "Pa5X Musikant Grand Piano", is_drum: false }
+  - { msb: 121, lsb: 74, pc: 21, name: "Pa5X Musikant Steirische Accordion", is_drum: false }
+  - { msb: 121, lsb: 74, pc: 24, name: "Pa5X Musikant Nylon Guitar", is_drum: false }
+  - { msb: 121, lsb: 74, pc: 25, name: "Pa5X Musikant Steel Guitar", is_drum: false }
+  - { msb: 121, lsb: 75, pc: 32, name: "Pa5X Musikant Acoustic Bass", is_drum: false }
+  - { msb: 121, lsb: 75, pc: 33, name: "Pa5X Musikant Finger Bass", is_drum: false }
+  - { msb: 121, lsb: 74, pc: 48, name: "Pa5X Musikant Strings", is_drum: false }
+  - { msb: 121, lsb: 74, pc: 61, name: "Pa5X Musikant Brass", is_drum: false }
+  - { msb: 120, lsb: 69, pc: 0, name: "Pa5X Musikant Standard Kit", is_drum: true }
+  - { msb: 120, lsb: 69, pc: 16, name: "Pa5X Musikant Power Kit", is_drum: true }
+  - { msb: 120, lsb: 69, pc: 40, name: "Pa5X Musikant Brush Kit", is_drum: true }

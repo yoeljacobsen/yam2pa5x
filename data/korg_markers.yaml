@@ -1,0 +1,93 @@
+# Korg Pa5X OS v1.5+ Import SMF strict lowercase EnCVn marker convention
+ppqn: 384
+
+# Yamaha section name -> Korg element prefix
+section_to_element:
+  "Intro A": "i1"
+  "Intro B": "i2"
+  "Intro C": "i3"
+  "Intro D": "i3"
+  "Main A": "v1"
+  "Main B": "v2"
+  "Main C": "v3"
+  "Main D": "v4"
+  "Fill In AA": "f1"
+  "Fill In BB": "f2"
+  "Fill In CC": "f3"
+  "Fill In DD": "f4"
+  "Fill In BA": "br"
+  "Fill In AB": "br"
+  "Ending A": "e1"
+  "Ending B": "e2"
+  "Ending C": "e3"
+  "Ending D": "e3"
+
+# Maximum CV slots per Korg element
+element_max_cv:
+  i1: 2
+  i2: 2
+  i3: 2
+  ci: 2
+  v1: 6
+  v2: 6
+  v3: 6
+  v4: 6
+  f1: 2
+  f2: 2
+  f3: 2
+  f4: 2
+  br: 2
+  e1: 2
+  e2: 2
+  e3: 2
+
+# Strict lowercase allowlist for Pa5X SMF Import validation
+allowed_markers:
+  - i1cv1
+  - i1cv2
+  - i2cv1
+  - i2cv2
+  - i3cv1
+  - i3cv2
+  - cicv1
+  - cicv2
+  - v1cv1
+  - v1cv2
+  - v1cv3
+  - v1cv4
+  - v1cv5
+  - v1cv6
+  - v2cv1
+  - v2cv2
+  - v2cv3
+  - v2cv4
+  - v2cv5
+  - v2cv6
+  - v3cv1
+  - v3cv2
+  - v3cv3
+  - v3cv4
+  - v3cv5
+  - v3cv6
+  - v4cv1
+  - v4cv2
+  - v4cv3
+  - v4cv4
+  - v4cv5
+  - v4cv6
+  - f1cv1
+  - f1cv2
+  - f2cv1
+  - f2cv2
+  - f3cv1
+  - f3cv2
+  - f4cv1
+  - f4cv2
+  - brcv1
+  - brcv2
+  - e1cv1
+  - e1cv2
+  - e2cv1
+  - e2cv2
+  - e3cv1
+  - e3cv2

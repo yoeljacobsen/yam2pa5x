@@ -1,0 +1,70 @@
+# Seeded Yamaha Genos2 / PSR-SX920 Voice & Drum Catalog (0-indexed MIDI PC: 0..127)
+families:
+  megavoice:
+    msb: 8
+    description: "Yamaha MegaVoice (velocity-switched articulations + C6+ noise zone)"
+  sart2:
+    msb: 8
+    lsb_range: [64, 67]
+    description: "Yamaha Super Articulation 2 (S.Art2)"
+  organ_flutes:
+    msb: 10
+    description: "Yamaha Organ Flutes"
+  dx7_fm:
+    msb: 11
+    description: "Yamaha Genos2 DX7 FM Synthesis"
+  revo_ambient_drums:
+    msb: 127
+    description: "Yamaha Revo! / Ambient / Live Drum Kits"
+  sfx_drums:
+    msb: 126
+    description: "Yamaha SFX / Percussion Kits"
+
+voices:
+  # MegaVoices (MSB 8, LSB 0)
+  "8:0:24": { name: "Mega! Nylon Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:25": { name: "Mega! Steel Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:26": { name: "Mega! Jazz Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:27": { name: "Mega! Clean Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:28": { name: "Mega! 12Str Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:29": { name: "Mega! Overdrive Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:30": { name: "Mega! Distortion Guitar", family: "megavoice_guitar", is_megavoice: true }
+  "8:0:32": { name: "Mega! Acoustic Bass", family: "megavoice_bass", is_megavoice: true }
+  "8:0:33": { name: "Mega! Finger Bass", family: "megavoice_bass", is_megavoice: true }
+  "8:0:34": { name: "Mega! Pick Bass", family: "megavoice_bass", is_megavoice: true }
+  "8:0:35": { name: "Mega! Fretless Bass", family: "megavoice_bass", is_megavoice: true }
+  "8:0:36": { name: "Mega! Slap Bass", family: "megavoice_bass", is_megavoice: true }
+  "8:0:49": { name: "Mega! Large Strings", family: "megavoice_strings", is_megavoice: true }
+  "8:0:50": { name: "Mega! Synth Strings", family: "megavoice_strings", is_megavoice: true }
+  "8:0:52": { name: "Mega! Choir", family: "megavoice_choir", is_megavoice: true }
+  "8:0:57": { name: "Mega! Brass", family: "megavoice_brass", is_megavoice: true }
+  "8:0:65": { name: "Mega! Alto Sax", family: "megavoice_brass", is_megavoice: true }
+
+  # S.Art2 Voices (MSB 8, LSB 64..67)
+  "8:64:0": { name: "S.Art2! CFX Concert Grand", family: "sart2", is_megavoice: false }
+  "8:64:24": { name: "S.Art2! Classical Guitar", family: "sart2", is_megavoice: false }
+  "8:64:40": { name: "S.Art2! Solo Violin", family: "sart2", is_megavoice: false }
+  "8:64:56": { name: "S.Art2! Concert Trumpet", family: "sart2", is_megavoice: false }
+  "8:64:66": { name: "S.Art2! Tenor Sax", family: "sart2", is_megavoice: false }
+
+  # OrganFlutes (MSB 10)
+  "10:0:16": { name: "OrganFlutes! Jazz Drawbar", family: "organ_flutes", is_megavoice: false }
+  "10:0:18": { name: "OrganFlutes! Rock Organ", family: "organ_flutes", is_megavoice: false }
+
+  # Genos2 DX7 FM (MSB 11)
+  "11:0:4": { name: "DX7! E.Piano 1", family: "dx7_fm", is_megavoice: false }
+  "11:0:5": { name: "DX7! FM Electric Piano", family: "dx7_fm", is_megavoice: false }
+  "11:0:38": { name: "DX7! Solid Bass", family: "dx7_fm", is_megavoice: false }
+
+  # Genos2 Revo! & Ambient Drum Kits (MSB 127)
+  "127:0:0": { name: "Revo! Standard Kit", family: "revo_drums", is_drum: true }
+  "127:0:1": { name: "Ambient! Studio Kit", family: "ambient_drums", is_drum: true }
+  "127:0:8": { name: "Revo! Room Kit", family: "revo_drums", is_drum: true }
+  "127:0:16": { name: "Revo! Power Kit", family: "revo_drums", is_drum: true }
+  "127:0:24": { name: "Revo! Electronic Kit", family: "revo_drums", is_drum: true }
+  "127:0:25": { name: "Ambient! Dirty Kit", family: "ambient_drums", is_drum: true, low_kick_kit: true }
+  "127:0:26": { name: "Ambient! Production Kit", family: "ambient_drums", is_drum: true, low_kick_kit: true }
+  "127:0:32": { name: "Revo! Jazz Kit", family: "revo_drums", is_drum: true }
+  "127:0:40": { name: "Revo! Brush Kit", family: "revo_drums", is_drum: true }
+  "127:0:48": { name: "Revo! Symphony Kit", family: "revo_drums", is_drum: true }
+  "126:0:0": { name: "SFX! Percussion Kit", family: "sfx_drums", is_drum: true }
