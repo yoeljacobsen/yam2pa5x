@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>yam2pa5x — Yamaha SFF1/SFF2 to Korg Pa5X Converter</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>yam2pa5x</h1>
+      <span class="subtitle">Yamaha Genos2 / PSR-SX920 &rarr; Korg Pa5X (OS v1.5+) Style Converter</span>
+    </div>
+    <span id="version-badge" class="pill">v0.1.0</span>
+  </header>
+
+  <main class="container">
+    <section class="card" id="upload-card">
+      <h2>1. Load Yamaha Style</h2>
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <p>Drop a Yamaha style file here (<code>.sty</code>, <code>.prs</code>, <code>.sst</code>, <code>.fps</code>, ...) or click to browse.</p>
+        <input type="file" id="file-input" accept=".sty,.prs,.sst,.fps,.pcs,.pst,.bcs,.scp,.aus" hidden />
+      </div>
+      <div id="status-bar" class="status hidden"></div>
+    </section>
+
+    <section class="card hidden" id="inspect-card">
+      <h2>2. Inspection &amp; Conversion Options</h2>
+      <div id="meta-grid" class="meta-grid"></div>
+
+      <div class="options-grid">
+        <label>
+          Pa5X Sound Profile
+          <select id="opt-profile"></select>
+        </label>
+        <label>
+          SFF-GE Guitar Mode
+          <select id="opt-guitar">
+            <option value="realized">Realized Chords (Default — Acc)</option>
+            <option value="guitar_mode2">Korg Guitar Mode 2 (Experimental — Gtr)</option>
+          </select>
+        </label>
+        <label>
+          MegaVoice Noise (&ge; MIDI 96)
+          <select id="opt-megavoice">
+            <option value="strip">Strip Noise Zone (Default)</option>
+            <option value="rx_remap">Remap Attenuated RX Noise</option>
+          </select>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="opt-split" />
+          Export OS v1.5 Individual Element <code>.mid</code> Files
+        </label>
+      </div>
+
+      <h3>Channel Voice Overrides (Korg Ch 9–16)</h3>
+      <div class="table-wrap">
+        <table id="voice-table">
+          <thead>
+            <tr>
+              <th>Korg Ch</th>
+              <th>Type</th>
+              <th>Yamaha Source</th>
+              <th>Pa5X Preset</th>
+              <th>MSB</th>
+              <th>LSB</th>
+              <th>PC (0–127)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button id="btn-convert" class="btn-primary">Convert to Pa5X Bundle (.zip)</button>
+      </div>
+
+      <h3>Diagnostics</h3>
+      <ul id="diag-list" class="diag-list"></ul>
+    </section>
+
+    <section class="card hidden" id="result-card">
+      <h2>3. Conversion Result &amp; Guide</h2>
+      <div class="result-bar">
+        <span id="validation-pill" class="pill"></span>
+        <a id="btn-download" class="btn-primary" href="#" download>Download Pa5X ZIP Bundle</a>
+        <div id="preview-box" class="preview-box hidden">
+          <select id="preview-section"></select>
+          <button id="btn-preview" class="btn-secondary">Render WAV Preview</button>
+          <audio id="preview-audio" controls class="hidden"></audio>
+        </div>
+      </div>
+      <iframe id="guide-frame" class="guide-frame" title="Pa5X Conversion Guide"></iframe>
+    </section>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
