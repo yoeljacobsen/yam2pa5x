@@ -6,6 +6,9 @@ default_drum_msb: 120
 default_drum_lsb: 0
 
 exact_overrides:
+  # Yamaha Live! / Dance Panel Voices
+  "0:113:0": { msb: 121, lsb: 0, pc: 0, name: "Acoustic Grand Piano GM2" }
+  "0:117:16": { msb: 121, lsb: 0, pc: 16, name: "Drawbar Organ / Organ Bass GM2" }
   # MegaVoices -> Clean Pa5X GM2 equivalents
   "8:0:24": { msb: 121, lsb: 0, pc: 24, name: "Nylon Guitar GM2" }
   "8:0:25": { msb: 121, lsb: 0, pc: 25, name: "Steel Guitar GM2" }
@@ -36,10 +39,17 @@ exact_overrides:
   "127:0:24": { msb: 120, lsb: 0, pc: 24, name: "Electronic Kit GM2", is_drum: true }
   "127:0:25": { msb: 120, lsb: 0, pc: 16, name: "Power Kit GM2", is_drum: true }
   "127:0:26": { msb: 120, lsb: 0, pc: 0, name: "Standard Kit GM2", is_drum: true }
+  "127:0:27": { msb: 120, lsb: 0, pc: 25, name: "TR-808 / Analog Kit GM2", is_drum: true }
+  "127:0:28": { msb: 120, lsb: 0, pc: 25, name: "TR-808 / Analog Kit GM2", is_drum: true }
   "127:0:32": { msb: 120, lsb: 0, pc: 32, name: "Jazz Kit GM2", is_drum: true }
   "127:0:40": { msb: 120, lsb: 0, pc: 40, name: "Brush Kit GM2", is_drum: true }
   "127:0:48": { msb: 120, lsb: 0, pc: 48, name: "Orchestra Kit GM2", is_drum: true }
+  "127:0:56": { msb: 120, lsb: 0, pc: 24, name: "Electronic Kit GM2", is_drum: true }
+  "127:0:57": { msb: 120, lsb: 0, pc: 24, name: "Electronic Kit GM2", is_drum: true }
+  "127:0:58": { msb: 120, lsb: 0, pc: 25, name: "TR-808 / Analog Kit GM2", is_drum: true }
+  "127:0:59": { msb: 120, lsb: 0, pc: 24, name: "Electronic Kit GM2", is_drum: true }
   "126:0:0": { msb: 120, lsb: 0, pc: 0, name: "Standard Percussion GM2", is_drum: true }
+  "62:0:0": { msb: 120, lsb: 0, pc: 24, name: "Electronic Kit GM2", is_drum: true }
 
 catalog:
   - { msb: 121, lsb: 0, pc: 0, name: "Acoustic Grand Piano GM2", is_drum: false }

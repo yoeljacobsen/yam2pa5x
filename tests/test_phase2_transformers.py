@@ -265,3 +265,52 @@ def test_voice_remapper_profiles_and_casm_wrap_around() -> None:
     # OTS slot 1 Right 1 remapped to Musikant Grand Piano (121:74:0)
     assert ir.ots_slots[0].parts[0].target_voice.msb == 121
     assert ir.ots_slots[0].parts[0].target_voice.lsb == 74
+
+
+def test_edm_drum_kits_and_sound_range_folding() -> None:
+    ppqn = 1920
+    bar = ppqn * 4
+    events = [
+        # EDM Drum Kit 127:0:59 on Yamaha Ch 10 (0-idx 9)
+        SmfEvent(tick=0, kind="control_change", channel=9, data1=0, data2=127),
+        SmfEvent(tick=0, kind="control_change", channel=9, data1=32, data2=0),
+        SmfEvent(tick=0, kind="program_change", channel=9, data1=59),
+        # Dance/Analog Drum Kit 127:0:58 on Yamaha Ch 9 (0-idx 8 -> Korg Ch 11)
+        SmfEvent(tick=0, kind="control_change", channel=8, data1=0, data2=127),
+        SmfEvent(tick=0, kind="control_change", channel=8, data1=32, data2=0),
+        SmfEvent(tick=0, kind="program_change", channel=8, data1=58),
+        # Pad MSB 104 on Ch 14 (0-idx 13) with restrictive Sound Range 59..70
+        SmfEvent(tick=0, kind="control_change", channel=13, data1=0, data2=104),
+        SmfEvent(tick=0, kind="control_change", channel=13, data1=32, data2=2),
+        SmfEvent(tick=0, kind="program_change", channel=13, data1=50),
+        SmfEvent(tick=bar, kind="meta", meta_type=0x06, payload=b"Main A"),
+        SmfEvent(tick=bar, kind="note_on", channel=9, data1=36, data2=110),
+        SmfEvent(tick=bar + 480, kind="note_off", channel=9, data1=36, data2=0),
+        SmfEvent(tick=bar, kind="note_on", channel=8, data1=38, data2=100),
+        SmfEvent(tick=bar + 480, kind="note_off", channel=8, data1=38, data2=0),
+        # Out-of-range Pad notes: MIDI 48 (too low -> folded to 60) and MIDI 84 (too high -> folded to 60)
+        SmfEvent(tick=bar, kind="note_on", channel=13, data1=48, data2=85),
+        SmfEvent(tick=bar + 480, kind="note_off", channel=13, data1=48, data2=0),
+        SmfEvent(tick=bar + ppqn, kind="note_on", channel=13, data1=84, data2=85),
+        SmfEvent(tick=bar + ppqn + 480, kind="note_off", channel=13, data1=84, data2=0),
+    ]
+    cseg = build_cseg(
+        ["Main A"],
+        ctb2s=[
+            build_ctb2_payload(source_ch=8, dest_ch=8, voice_name="AddDrum ", ntr=1, ntt=0, drum_flag=1),
+            build_ctb2_payload(source_ch=9, dest_ch=9, voice_name="MainDrum", ntr=1, ntt=0, drum_flag=1),
+            build_ctb2_payload(source_ch=13, dest_ch=13, voice_name="Pad     ", note_low=59, note_high=70),
+        ],
+    )
+    raw = build_style_binary(SyntheticStyleSpec(events=events, csegs=[cseg]))
+    ir = parse_sff_bytes(raw, name="EdmRangeTest")
+    normalize_ir(ir)
+    remap_voices(ir, profile="gm2_safe")
+
+    cv = ir.sections[0].chord_variations[0]
+    assert cv.tracks[10].target_voice.pc == 24  # Electronic Kit GM2
+    assert cv.tracks[11].target_voice.pc == 25  # TR-808 / Analog Kit GM2
+    assert cv.tracks[14].source_voice.family == "panel_voices"
+    # Both out-of-range pad notes folded into [59, 70]
+    assert [n.pitch for n in cv.tracks[14].notes] == [60, 60]
+    assert any(d.code == "SOUND_RANGE_ENFORCED" for d in ir.diagnostics)

@@ -20,9 +20,17 @@ def _classify_yamaha_family(v: VoiceProgram, yamaha_catalog: dict[str, Any]) -> 
             bool(entry.get("is_drum", v.msb in (126, 127))),
         )
     if v.msb == 127:
+        if v.pc >= 50:
+            return (v.name or f"Yamaha EDM/Dance Drum PC {v.pc}", "electronic_drums", True)
         return (v.name or f"Yamaha Revo/Ambient Drum PC {v.pc}", "revo_drums", True)
     if v.msb == 126:
         return (v.name or f"Yamaha SFX Drum PC {v.pc}", "sfx_drums", True)
+    if v.msb == 62:
+        return (v.name or f"Yamaha Expansion Drum PC {v.pc}", "electronic_drums", True)
+    if v.msb == 104:
+        return (v.name or f"Yamaha Panel Synth PC {v.pc}", "panel_voices", False)
+    if v.msb == 63:
+        return (v.name or f"Yamaha Panel Voice PC {v.pc}", "panel_voices", False)
     if v.msb == 11:
         return (v.name or f"Yamaha DX7 FM PC {v.pc}", "dx7_fm", False)
     if v.msb == 10:
@@ -75,14 +83,30 @@ def resolve_pa5x_voice(
     def_drm_lsb = int(profile_data.get("default_drum_lsb", 0))
 
     # Tier 2: Voice-family heuristic
-    if family in ("dx7_fm", "sart2", "organ_flutes", "megavoice", "revo_drums", "ambient_drums", "sfx_drums"):
+    if family in (
+        "dx7_fm",
+        "sart2",
+        "organ_flutes",
+        "megavoice",
+        "panel_voices",
+        "revo_drums",
+        "ambient_drums",
+        "electronic_drums",
+        "sfx_drums",
+    ):
         if is_drum:
+            if family == "electronic_drums" or source_voice.pc >= 50:
+                drum_pc = 24  # GM2 Electronic Kit
+                drum_name = "Pa5X Electronic Kit (EDM/Dance)"
+            else:
+                drum_pc = source_voice.pc if source_voice.pc in (0, 8, 16, 24, 25, 32, 40, 48) else 0
+                drum_name = f"Pa5X Drum Kit ({family})"
             return (
                 VoiceProgram(
                     msb=def_drm_msb,
                     lsb=def_drm_lsb,
-                    pc=source_voice.pc if source_voice.pc in (0, 8, 16, 24, 25, 32, 40, 48) else 0,
-                    name=f"Pa5X Drum Kit ({family})",
+                    pc=drum_pc,
+                    name=drum_name,
                     family=family,
                     is_drum=True,
                 ),

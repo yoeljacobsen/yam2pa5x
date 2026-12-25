@@ -89,6 +89,12 @@ def _scale_track(
             details={"source_root": raw_root, "shift": root_shift},
         )
 
+    # Enforce restrictive CASM Sound Range (note_low..note_high) automatically via octave folding
+    range_low = casm_rule.mid_zone.note_low if casm_rule else 0
+    range_high = casm_rule.mid_zone.note_high if casm_rule else 127
+    enforce_range = (not is_drum) and (not is_sff_ge_guitar) and (range_low > 0 or range_high < 127) and (range_low <= range_high)
+    folded_count = 0
+
     max_end = max(1, cv_length_ticks - 1)
     scaled_notes: list[NoteEvent] = []
     for n in src_track.notes:
@@ -99,7 +105,26 @@ def _scale_track(
         if st + dur > max_end:
             dur = max(1, max_end - st)
         pitch = max(0, min(127, n.pitch + root_shift))
+        if enforce_range and (pitch < range_low or pitch > range_high):
+            orig_pitch = pitch
+            while pitch < range_low and pitch + 12 <= 127:
+                pitch += 12
+            while pitch > range_high and pitch - 12 >= 0:
+                pitch -= 12
+            pitch = max(range_low, min(range_high, pitch))
+            if pitch != orig_pitch:
+                folded_count += 1
         scaled_notes.append(NoteEvent(tick=st, duration=dur, pitch=pitch, velocity=n.velocity))
+
+    if folded_count:
+        ir.add_diagnostic(
+            "info",
+            "SOUND_RANGE_ENFORCED",
+            f"Automatically folded {folded_count} note(s) into CASM Sound Range {range_low}–{range_high} on Korg Ch {korg_ch}.",
+            section=section_name,
+            channel=korg_ch,
+            details={"folded": folded_count, "note_low": range_low, "note_high": range_high},
+        )
 
     scaled_ccs = [
         ControlChangeEvent(

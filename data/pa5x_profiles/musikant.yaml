@@ -20,6 +20,8 @@ exact_overrides:
   "127:0:24": { msb: 120, lsb: 69, pc: 24, name: "Pa5X Musikant Electro Kit", is_drum: true }
   "127:0:25": { msb: 120, lsb: 69, pc: 16, name: "Pa5X Musikant Power Kit", is_drum: true }
   "127:0:40": { msb: 120, lsb: 69, pc: 40, name: "Pa5X Musikant Brush Kit", is_drum: true }
+  "127:0:58": { msb: 120, lsb: 0, pc: 25, name: "TR-808 / Analog Kit GM2", is_drum: true }
+  "127:0:59": { msb: 120, lsb: 69, pc: 24, name: "Pa5X Musikant Electro Kit", is_drum: true }
 
 catalog:
   - { msb: 121, lsb: 74, pc: 0, name: "Pa5X Musikant Grand Piano", is_drum: false }

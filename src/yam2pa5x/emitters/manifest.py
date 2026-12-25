@@ -17,6 +17,16 @@ def _safe_filename(name: str) -> str:
     return cleaned or "converted_style"
 
 
+def _is_pa5x_default_param(ch: int, p: dict[str, Any]) -> bool:
+    """Return True if track's Style Edit parameters match Pa5X Initialize defaults."""
+    ttype = p["track_type"]
+    if ttype in ("Drum", "Perc"):
+        return True
+    if ttype == "Gtr":
+        return False  # Guitar Mode 2 requires setting Track Type = Gtr + Capo
+    return bool(ch == 9 and p["ntt_type"] == "Parallel" and p["ntt_table"] in ("Root", "i-Series"))
+
+
 def build_manifest_dict(ir: ArrangerStyleIR, *, profile: str = "gm2_safe") -> dict[str, Any]:
     """Build a structured JSON-serializable manifest dictionary from the transformed IR."""
     sections_summary: list[dict[str, Any]] = []
@@ -101,23 +111,34 @@ def build_manifest_dict(ir: ArrangerStyleIR, *, profile: str = "gm2_safe") -> di
 
 
 def render_conversion_guide_html(manifest: dict[str, Any]) -> str:
-    """Render a self-contained HTML5 Pa5X Conversion Guide."""
+    """Render a concise, self-contained HTML5 Pa5X Conversion Guide (deltas-first)."""
     esc = html.escape
     style_name = esc(str(manifest["style_name"]))
 
-    # Build Style Edit parameter rows
-    track_rows: list[str] = []
+    # 1. Deduplicated Auto-Imported Track Summary (1 row per Korg channel 9..16)
+    ch_summary: dict[int, dict[str, Any]] = {}
+    # 2. Deduplicated Optional Style Edit Deltas grouped by (ch, ntt_type, ntt_table, wrap, trig, capo)
+    delta_groups: dict[tuple[Any, ...], list[str]] = {}
+    # 3. Full per-CV reference rows (collapsed in <details>)
+    all_track_rows: list[str] = []
+
     for sec in manifest["sections"]:
         for cv in sec["chord_variations"]:
+            marker = str(cv["marker"])
             for trk in cv["tracks"]:
+                ch = int(trk["korg_channel"])
                 p = trk["pa5x_style_edit"]
                 sv = trk["source_voice"]
                 tv = trk["target_voice"]
                 capo = str(p["guitar_capo"]) if p["guitar_capo"] is not None else "—"
-                track_rows.append(
+
+                if ch not in ch_summary:
+                    ch_summary[ch] = trk
+
+                all_track_rows.append(
                     f"<tr>"
-                    f"<td><code>{esc(cv['marker'])}</code></td>"
-                    f"<td>Ch {trk['korg_channel']} ({esc(p['track_type'])})</td>"
+                    f"<td><code>{esc(marker)}</code></td>"
+                    f"<td>Ch {ch} ({esc(p['track_type'])})</td>"
                     f"<td>{esc(sv['name'])} <small>({sv['msb']}:{sv['lsb']}:{sv['pc']})</small></td>"
                     f"<td><strong>{esc(tv['name'])}</strong> <small>({tv['msb']}:{tv['lsb']}:{tv['pc']})</small></td>"
                     f"<td>{esc(p['ntt_type'])} / {esc(p['ntt_table'])}</td>"
@@ -128,15 +149,60 @@ def render_conversion_guide_html(manifest: dict[str, Any]) -> str:
                     f"</tr>"
                 )
 
+                if not _is_pa5x_default_param(ch, p):
+                    key = (
+                        ch,
+                        p["track_type"],
+                        p["ntt_type"],
+                        p["ntt_table"],
+                        p["wrap_around"],
+                        p["trigger_mode"],
+                        capo,
+                    )
+                    delta_groups.setdefault(key, []).append(marker)
+
+    summary_rows: list[str] = []
+    for ch in sorted(ch_summary.keys()):
+        trk = ch_summary[ch]
+        p = trk["pa5x_style_edit"]
+        sv = trk["source_voice"]
+        tv = trk["target_voice"]
+        mx = trk["mixer"]
+        summary_rows.append(
+            f"<tr>"
+            f"<td><strong>Ch {ch}</strong> ({esc(p['track_type'])})</td>"
+            f"<td>{esc(sv['name'])} <small>({sv['msb']}:{sv['lsb']}:{sv['pc']})</small></td>"
+            f"<td><strong>{esc(tv['name'])}</strong> <small>({tv['msb']}:{tv['lsb']}:{tv['pc']})</small></td>"
+            f"<td>Vol {mx['volume']} · Pan {mx['pan']} · Rev {mx['reverb_send']}</td>"
+            f"<td><span class='badge badge-ok'>AUTO-IMPORTED</span></td>"
+            f"</tr>"
+        )
+
+    delta_rows: list[str] = []
+    for (ch, ttype, ntt_type, ntt_table, wrap, trig, capo), markers in sorted(
+        delta_groups.items(), key=lambda kv: (kv[0][0], len(kv[1]) * -1)
+    ):
+        marker_label = f"{len(markers)} CVs ({', '.join(markers[:4])}{'…' if len(markers) > 4 else ''})"
+        delta_rows.append(
+            f"<tr>"
+            f"<td><strong>Ch {ch}</strong> ({esc(str(ttype))})</td>"
+            f"<td>{esc(marker_label)}</td>"
+            f"<td>{esc(str(ntt_type))} / {esc(str(ntt_table))}</td>"
+            f"<td>{wrap}</td>"
+            f"<td>{esc(str(trig))}</td>"
+            f"<td>{esc(str(capo))}</td>"
+            f"</tr>"
+        )
+
     ots_rows: list[str] = []
     for ks in manifest["keyboard_sets"]:
         for part in ks["parts"]:
-            state = "ON" if part["enabled"] else "off"
+            if not part["enabled"]:
+                continue
             ots_rows.append(
                 f"<tr>"
-                f"<td>KBD Set {ks['keyboard_set']}</td>"
+                f"<td><strong>KBD Set {ks['keyboard_set']}</strong></td>"
                 f"<td>{esc(part['part'])}</td>"
-                f"<td>{state}</td>"
                 f"<td>{part['octave']:+d}</td>"
                 f"<td>{part['volume']}</td>"
                 f"<td>{esc(part['yamaha_voice'])}</td>"
@@ -177,16 +243,20 @@ def render_conversion_guide_html(manifest: dict[str, Any]) -> str:
   .meta {{ display: flex; flex-wrap: wrap; gap: 1rem; background: #fff; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1.5rem; }}
   .meta div {{ min-width: 140px; }}
   .meta span {{ display: block; font-size: 0.78rem; color: #64748b; text-transform: uppercase; }}
+  .alert-ok {{ background: #f0fdf4; border-left: 4px solid #16a34a; padding: 0.9rem 1rem; margin-bottom: 1.5rem; border-radius: 4px; }}
   .alert-warn {{ background: #fffbeb; border-left: 4px solid #d97706; padding: 0.9rem 1rem; margin-bottom: 1.5rem; border-radius: 4px; }}
-  table {{ width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 1.8rem; font-size: 0.9rem; border: 1px solid #e2e8f0; }}
+  table {{ width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 1.5rem; font-size: 0.9rem; border: 1px solid #e2e8f0; }}
   th, td {{ padding: 0.55rem 0.7rem; border-bottom: 1px solid #e2e8f0; text-align: left; }}
   th {{ background: #f1f5f9; font-weight: 600; }}
   code {{ background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px; }}
   .badge {{ padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }}
+  .badge-ok {{ background: #dcfce7; color: #15803d; }}
   .badge-info {{ background: #e0f2fe; color: #0369a1; }}
   .badge-warning {{ background: #fef3c7; color: #b45309; }}
   .badge-error {{ background: #fee2e2; color: #b91c1c; }}
   ol.steps {{ background: #fff; padding: 1.2rem 1.2rem 1.2rem 2.2rem; border: 1px solid #e2e8f0; border-radius: 8px; }}
+  details {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }}
+  summary {{ cursor: pointer; font-weight: 600; color: #334155; }}
 </style>
 </head>
 <body>
@@ -198,37 +268,65 @@ def render_conversion_guide_html(manifest: dict[str, Any]) -> str:
     <div><span>Sound Profile</span><strong>{esc(str(manifest['profile']))}</strong></div>
     <div><span>MTrk Overrun</span><strong>{manifest['mtrk_overrun_bytes']} bytes</strong></div>
   </div>
+  <div class="alert-ok">
+    <strong>Zero-Edit Quick Start:</strong> All notes, CV markers, voices (Bank MSB/LSB/PC), mixer levels (Vol/Pan/Expr/Rev/Cho),
+    and CASM Sound Ranges are <strong>already baked into <code>{esc(_safe_filename(str(manifest['style_name'])))}.mid</code></strong>.
+    Import with <strong>Initialize = ON</strong> and play immediately — any Style Edit tweaks below are strictly optional.
+  </div>
   {audio_banner}
   <h2>1. Pa5X OS v1.5+ USB Import Workflow</h2>
   <ol class="steps">
     <li>Copy <code>{esc(_safe_filename(str(manifest['style_name'])))}.mid</code> (and optional <code>elements/*.mid</code>) to a FAT32 USB drive.</li>
     <li>On Korg Pa5X, press <strong>STYLE</strong> &rarr; <strong>RECORD</strong> &rarr; <strong>New Style</strong>.</li>
     <li>Open the page menu &rarr; <strong>Import</strong> &rarr; <strong>Import SMF</strong> and select the converted <code>.mid</code> file.</li>
-    <li>Verify <strong>Initialize</strong> is checked so Pa5X reads Tick-0 Bank/PC/Mixer headers and <code>EnCVn</code> markers.</li>
-    <li>Apply any track-specific NTT / Wrap Around / Capo tweaks listed below, then save to a User Style bank.</li>
+    <li>Keep <strong>Initialize</strong> checked so Pa5X loads all Tick-0 Voices, Mixer levels, and <code>EnCVn</code> markers automatically, then Save to a User Style bank.</li>
   </ol>
 
-  <h2>2. Style Tracks &amp; Pa5X Style Edit Parameters</h2>
+  <h2>2. Auto-Imported Style Tracks (Ch 9–16)</h2>
   <table>
     <thead>
-      <tr><th>Marker</th><th>Korg Track</th><th>Yamaha Voice</th><th>Pa5X Voice</th><th>NTT Type / Table</th><th>Wrap</th><th>Range</th><th>Trig</th><th>Capo</th></tr>
+      <tr><th>Korg Track</th><th>Yamaha Source</th><th>Pa5X Voice (Auto-Loaded)</th><th>Mixer (Auto-Loaded)</th><th>Status</th></tr>
     </thead>
     <tbody>
-      {''.join(track_rows) or '<tr><td colspan="9">No tracks emitted.</td></tr>'}
+      {''.join(summary_rows) or '<tr><td colspan="5">No tracks emitted.</td></tr>'}
     </tbody>
   </table>
 
-  <h2>3. Yamaha OTS 1–4 &rarr; Pa5X Keyboard Sets 1–4</h2>
+  <h2>3. Optional Style Edit Fine-Tuning (Deltas vs. Pa5X Defaults)</h2>
+  <p><small>SMF files cannot store proprietary Korg NTT/Wrap parameters; Pa5X sets sensible defaults on Import. Only tweak these if a chord transition sounds off:</small></p>
   <table>
     <thead>
-      <tr><th>Keyboard Set</th><th>Part</th><th>Active</th><th>Oct</th><th>Vol</th><th>Yamaha Voice</th><th>Pa5X Voice</th></tr>
+      <tr><th>Korg Track</th><th>Applies To</th><th>Suggested NTT</th><th>Wrap</th><th>Trig</th><th>Capo</th></tr>
     </thead>
     <tbody>
-      {''.join(ots_rows) or '<tr><td colspan="7">No OTSc data present in source style.</td></tr>'}
+      {''.join(delta_rows) or '<tr><td colspan="6">No manual tweaks needed — all tracks match Pa5X defaults!</td></tr>'}
     </tbody>
   </table>
 
-  <h2>4. Conversion Diagnostics</h2>
+  <details>
+    <summary>Full Per-CV Reference ({len(all_track_rows)} track entries)</summary>
+    <br />
+    <table>
+      <thead>
+        <tr><th>Marker</th><th>Korg Track</th><th>Yamaha Voice</th><th>Pa5X Voice</th><th>NTT Type / Table</th><th>Wrap</th><th>Range</th><th>Trig</th><th>Capo</th></tr>
+      </thead>
+      <tbody>
+        {''.join(all_track_rows) or '<tr><td colspan="9">No tracks emitted.</td></tr>'}
+      </tbody>
+    </table>
+  </details>
+
+  <h2>4. Optional: Active Yamaha OTS 1–4 &rarr; Pa5X Keyboard Sets 1–4</h2>
+  <table>
+    <thead>
+      <tr><th>Keyboard Set</th><th>Active Part</th><th>Oct</th><th>Vol</th><th>Yamaha Voice</th><th>Suggested Pa5X Voice</th></tr>
+    </thead>
+    <tbody>
+      {''.join(ots_rows) or '<tr><td colspan="6">No active OTSc parts in source style.</td></tr>'}
+    </tbody>
+  </table>
+
+  <h2>5. Conversion Diagnostics</h2>
   <table>
     <thead>
       <tr><th>Level</th><th>Code</th><th>Section</th><th>Message</th></tr>

@@ -15,12 +15,25 @@ families:
     description: "Yamaha Genos2 DX7 FM Synthesis"
   revo_ambient_drums:
     msb: 127
-    description: "Yamaha Revo! / Ambient / Live Drum Kits"
+    description: "Yamaha Revo! / Ambient / Live / EDM Drum Kits"
   sfx_drums:
     msb: 126
     description: "Yamaha SFX / Percussion Kits"
+  panel_voices:
+    msb: 104
+    description: "Yamaha Panel / Synth / Cool! / Live! Voices"
+  user_panel_voices:
+    msb: 63
+    description: "Yamaha Expansion / Panel Voices"
+  user_drum_kits:
+    msb: 62
+    description: "Yamaha Expansion / Dance Drum Kits"
 
 voices:
+  # Classic Yamaha Panel / Live! Voices
+  "0:113:0": { name: "Live! Grand Piano", family: "panel_voices" }
+  "0:117:16": { name: "Dance Organ Bass", family: "panel_voices" }
+
   # MegaVoices (MSB 8, LSB 0)
   "8:0:24": { name: "Mega! Nylon Guitar", family: "megavoice_guitar", is_megavoice: true }
   "8:0:25": { name: "Mega! Steel Guitar", family: "megavoice_guitar", is_megavoice: true }
@@ -61,10 +74,17 @@ voices:
   "127:0:1": { name: "Ambient! Studio Kit", family: "ambient_drums", is_drum: true }
   "127:0:8": { name: "Revo! Room Kit", family: "revo_drums", is_drum: true }
   "127:0:16": { name: "Revo! Power Kit", family: "revo_drums", is_drum: true }
-  "127:0:24": { name: "Revo! Electronic Kit", family: "revo_drums", is_drum: true }
+  "127:0:24": { name: "Revo! Electronic Kit", family: "electronic_drums", is_drum: true }
   "127:0:25": { name: "Ambient! Dirty Kit", family: "ambient_drums", is_drum: true, low_kick_kit: true }
   "127:0:26": { name: "Ambient! Production Kit", family: "ambient_drums", is_drum: true, low_kick_kit: true }
+  "127:0:27": { name: "Analog T8 Kit", family: "electronic_drums", is_drum: true }
+  "127:0:28": { name: "Analog T9 Kit", family: "electronic_drums", is_drum: true }
   "127:0:32": { name: "Revo! Jazz Kit", family: "revo_drums", is_drum: true }
   "127:0:40": { name: "Revo! Brush Kit", family: "revo_drums", is_drum: true }
   "127:0:48": { name: "Revo! Symphony Kit", family: "revo_drums", is_drum: true }
+  "127:0:56": { name: "HipHop / Modern Kit", family: "electronic_drums", is_drum: true }
+  "127:0:57": { name: "Techno / Dance Kit", family: "electronic_drums", is_drum: true }
+  "127:0:58": { name: "Dance / Analog Kit", family: "electronic_drums", is_drum: true }
+  "127:0:59": { name: "EDM / House Kit", family: "electronic_drums", is_drum: true }
   "126:0:0": { name: "SFX! Percussion Kit", family: "sfx_drums", is_drum: true }
+  "62:0:0": { name: "Expansion Dance Drum Kit", family: "electronic_drums", is_drum: true }
